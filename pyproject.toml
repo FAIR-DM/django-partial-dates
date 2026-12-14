@@ -1,6 +1,6 @@
 [project]
 name = "django-partial-dates"
-version = "0.1.0"
+version = "0.1.1"
 description = "A Django model field for dates known to the year, the month or the day"
 authors = [{ name = "Sam Jennings" }]
 license = "MIT"
@@ -55,7 +55,7 @@ docs = ["fairdm-docs"]
 title = "Django Partial Dates"
 
 [tool.uv.sources]
-mvp-shared = { git = "https://github.com/django-mvp/shared.git", tag = "v0.6.0" }
+mvp-shared = { git = "https://github.com/django-mvp/shared.git", tag = "v0.7.0" }
 fairdm-docs = { git = "https://github.com/FAIR-DM/fairdm-docs" }
 
 [build-system]

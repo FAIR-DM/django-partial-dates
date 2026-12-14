@@ -6,6 +6,12 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [v0.1.1] - 2026-12-14
+
+### Changed
+
+- Development and documentation use fairdm-docs 0.0.2, mvp-shared 0.7.0 and sphinx-daisyui 0.4.0.
+
 ## [v0.1.0] - 2026-11-02
 
 ### Added
