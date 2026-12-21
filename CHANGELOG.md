@@ -6,10 +6,6 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Changed
-
-- The documentation is built with fairdm-docs at cd91a2e, its latest commit
-
 ## [v0.1.1] - 2026-12-14
 
 ### Changed

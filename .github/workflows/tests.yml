@@ -12,8 +12,7 @@ on:
 
 jobs:
   call-tests:
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
-    uses: django-mvp/shared/.github/workflows/tests.yml@v0.6.0
+    uses: django-mvp/shared/.github/workflows/tests.yml@v0.8.0
     with:
       coverage-package: partial_dates
     secrets: inherit
@@ -22,7 +21,8 @@ jobs:
   # differ by database, so the suite runs on PostgreSQL as well, on Django 5.2 LTS and
   # the current stable release.
   postgresql:
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    needs: call-tests
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
     runs-on: ubuntu-latest
     name: Test Python 3.13, Django ${{ matrix.django-version }}, PostgreSQL 17
     timeout-minutes: 20
@@ -56,12 +56,18 @@ jobs:
           --health-retries 20
 
     steps:
+      - name: Say why the steps are empty
+        if: ${{ needs.call-tests.outputs.ran != 'true' }}
+        run: echo "::notice::The tests did not run, because the change needs none. See the Scope job."
+
       - name: Check out
+        if: ${{ needs.call-tests.outputs.ran == 'true' }}
         uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       - name: Install uv
+        if: ${{ needs.call-tests.outputs.ran == 'true' }}
         uses: astral-sh/setup-uv@v10.4.0
         with:
           python-version: '3.13'
@@ -69,9 +75,11 @@ jobs:
           cache-suffix: ${{ matrix.django-version }}
 
       - name: Sync dependencies
+        if: ${{ needs.call-tests.outputs.ran == 'true' }}
         run: uv sync --locked
 
       - name: Pin Django version
+        if: ${{ needs.call-tests.outputs.ran == 'true' }}
         env:
           DJANGO_VERSION: ${{ matrix.django-version }}
         run: |
@@ -80,6 +88,7 @@ jobs:
           uv run python -c "import django, os, sys; want = os.environ['DJANGO_VERSION']; got = '.'.join(map(str, django.VERSION[:2])); print(f'Django {django.__version__}'); sys.exit(0 if got == want else f'expected Django {want}, got {got}')"
 
       - name: Check the database
+        if: ${{ needs.call-tests.outputs.ran == 'true' }}
         env:
           DJANGO_SETTINGS_MODULE: tests.settings
         run: |
@@ -87,4 +96,22 @@ jobs:
           uv run python -c "import django, sys; django.setup(); from django.db import connection; print(connection.vendor, connection.get_database_version()); sys.exit(0 if connection.vendor == 'postgresql' else f'expected postgresql, got {connection.vendor}')"
 
       - name: Run tests
+        if: ${{ needs.call-tests.outputs.ran == 'true' }}
         run: uv run pytest
+
+  report-main:
+    needs: call-tests
+    if: ${{ always() && github.event_name == 'push' }}
+    permissions:
+      issues: write
+    uses: django-mvp/shared/.github/workflows/main-status.yml@v0.8.0
+    with:
+      result: ${{ needs.call-tests.result }}
+      ran: ${{ needs.call-tests.outputs.ran }}
+
+  fix-lockfiles:
+    if: ${{ github.event_name == 'push' }}
+    permissions:
+      contents: write
+      pull-requests: read
+    uses: django-mvp/shared/.github/workflows/fix-lockfile-conflicts.yml@v0.8.0
