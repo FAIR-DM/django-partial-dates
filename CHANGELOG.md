@@ -6,6 +6,18 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+<!-- scriv-insert-here -->
+
+## [v0.1.2] - 2026-12-28
+
+### Changed
+
+- The documentation is built with fairdm-docs at cd91a2e, its latest commit
+
+- Pull request checks skip draft pull requests, and skip the test suite when only documentation or a release changed. Changes are recorded as files in `changelog.d/` instead of lines in `CHANGELOG.md`; run `uvx scriv create` to add one.
+
+- mvp-shared 0.8.0, fairdm-docs 0.0.4 and sphinx-daisyui 0.6.0 are used for development and the documentation build.
+
 ## [v0.1.1] - 2026-12-14
 
 ### Changed
